@@ -1,6 +1,6 @@
 # CleanRide - Sistem Manajemen CarWash & MotorcycleWash
 
-Aplikasi desktop berbasis **Java Swing** dan **Apache Maven** untuk memenuhi Ujian Akhir Praktikum (UAP) **Pemrograman Lanjut**. CleanRide membantu pengelola usaha cuci mobil (`CarWash`) dan cuci motor (`MotorcycleWash`) dalam mencatat transaksi, memantau status pengerjaan, mencari serta mengurutkan data, dan melihat ringkasan laporan pendapatan secara permanen menggunakan file CSV.
+Aplikasi desktop berbasis **Java Swing** dan **Apache Maven**. CleanRide membantu pengelola usaha cuci mobil (`CarWash`) dan cuci motor (`MotorcycleWash`) dalam mencatat transaksi, memantau status pengerjaan, mencari serta mengurutkan data, dan melihat ringkasan laporan pendapatan secara permanen menggunakan file CSV.
 
 ## Identitas Pengembang
 
