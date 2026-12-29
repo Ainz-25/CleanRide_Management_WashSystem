@@ -252,6 +252,7 @@ public class WashManagementApp extends JFrame {
 
         JPanel statsGrid = new JPanel(new GridLayout(1, 4, 16, 0));
         statsGrid.setOpaque(false);
+        statsGrid.setAlignmentX(Component.LEFT_ALIGNMENT);
         statsGrid.setMaximumSize(new Dimension(Integer.MAX_VALUE, 122));
 
         dashTotalTxLabel = new JLabel("0");
@@ -282,7 +283,13 @@ public class WashManagementApp extends JFrame {
         body.add(Box.createVerticalStrut(12));
         body.add(catalogGrid);
 
-        page.add(body, BorderLayout.CENTER);
+        JScrollPane dashScroll = new JScrollPane(body);
+        dashScroll.setBorder(null);
+        dashScroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        dashScroll.getViewport().setBackground(CANVAS_BG);
+        dashScroll.getVerticalScrollBar().setUnitIncrement(16);
+
+        page.add(dashScroll, BorderLayout.CENTER);
         return page;
     }
 
@@ -338,16 +345,22 @@ public class WashManagementApp extends JFrame {
         Color btnBg = isCar ? PRIMARY_BLUE : ACCENT_EMERALD;
         Color btnHover = isCar ? PRIMARY_BLUE_HOVER : ACCENT_EMERALD_HOVER;
         RoundedButton chooseBtn = new RoundedButton("Input Paket Ini", btnBg, btnHover, Color.WHITE, 9);
-        chooseBtn.setPreferredSize(new Dimension(132, 34));
+        chooseBtn.setPreferredSize(new Dimension(0, 36));
+        chooseBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
         chooseBtn.addActionListener(e -> {
             prepareCreateForm(pkg);
             showCard(CARD_FORM);
         });
 
-        JPanel bottom = new JPanel(new BorderLayout(8, 0));
+        priceLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        chooseBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JPanel bottom = new JPanel();
         bottom.setOpaque(false);
-        bottom.add(priceLabel, BorderLayout.WEST);
-        bottom.add(chooseBtn, BorderLayout.EAST);
+        bottom.setLayout(new BoxLayout(bottom, BoxLayout.Y_AXIS));
+        bottom.add(priceLabel);
+        bottom.add(Box.createVerticalStrut(10));
+        bottom.add(chooseBtn);
 
         card.add(center, BorderLayout.CENTER);
         card.add(bottom, BorderLayout.SOUTH);
@@ -374,19 +387,23 @@ public class WashManagementApp extends JFrame {
         body.setOpaque(false);
 
         RoundedPanel toolbarCard = new RoundedPanel(12, CARD_BG, BORDER_COLOR);
-        toolbarCard.setLayout(new BorderLayout(12, 10));
-        toolbarCard.setBorder(new EmptyBorder(14, 16, 14, 16));
+        toolbarCard.setLayout(new BoxLayout(toolbarCard, BoxLayout.Y_AXIS));
+        toolbarCard.setBorder(new EmptyBorder(12, 16, 12, 16));
 
-        JPanel filterLeft = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        JPanel filterLeft = new JPanel(new GridBagLayout());
         filterLeft.setOpaque(false);
+        filterLeft.setAlignmentX(Component.LEFT_ALIGNMENT);
+        GridBagConstraints tGbc = new GridBagConstraints();
+        tGbc.insets = new Insets(0, 0, 0, 10);
+        tGbc.anchor = GridBagConstraints.WEST;
 
         JLabel searchLbl = new JLabel("Cari:");
         searchLbl.setFont(font(Font.BOLD, 13));
         searchLbl.setForeground(TEXT_PRIMARY);
 
-        searchField = new JTextField(22);
+        searchField = new JTextField();
         styleInputField(searchField);
-        searchField.setPreferredSize(new Dimension(250, 36));
+        searchField.setPreferredSize(new Dimension(220, 36));
         searchField.getDocument().addDocumentListener(new DocumentListener() {
             @Override
             public void insertUpdate(DocumentEvent e) {
@@ -427,28 +444,46 @@ public class WashManagementApp extends JFrame {
             refreshListTable();
         });
 
-        filterLeft.add(searchLbl);
-        filterLeft.add(searchField);
-        filterLeft.add(sortLbl);
-        filterLeft.add(sortCombo);
-        filterLeft.add(resetBtn);
+        tGbc.gridx = 0;
+        tGbc.weightx = 0;
+        tGbc.fill = GridBagConstraints.NONE;
+        filterLeft.add(searchLbl, tGbc);
+
+        tGbc.gridx = 1;
+        tGbc.weightx = 1.0;
+        tGbc.fill = GridBagConstraints.HORIZONTAL;
+        filterLeft.add(searchField, tGbc);
+
+        tGbc.gridx = 2;
+        tGbc.weightx = 0;
+        tGbc.fill = GridBagConstraints.NONE;
+        filterLeft.add(sortLbl, tGbc);
+
+        tGbc.gridx = 3;
+        filterLeft.add(sortCombo, tGbc);
+
+        tGbc.gridx = 4;
+        tGbc.insets = new Insets(0, 0, 0, 0);
+        filterLeft.add(resetBtn, tGbc);
 
         JPanel actionRight = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         actionRight.setOpaque(false);
+        actionRight.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         RoundedButton editBtn = new RoundedButton("Edit Terpilih", ACCENT_EMERALD, ACCENT_EMERALD_HOVER, Color.WHITE, 9);
-        editBtn.setPreferredSize(new Dimension(122, 36));
+        editBtn.setPreferredSize(new Dimension(126, 36));
         editBtn.addActionListener(e -> handleEditSelected());
 
         RoundedButton deleteBtn = new RoundedButton("Hapus Terpilih", ACCENT_RED, ACCENT_RED_HOVER, Color.WHITE, 9);
-        deleteBtn.setPreferredSize(new Dimension(132, 36));
+        deleteBtn.setPreferredSize(new Dimension(136, 36));
         deleteBtn.addActionListener(e -> handleDeleteSelected());
 
         actionRight.add(editBtn);
         actionRight.add(deleteBtn);
 
-        toolbarCard.add(filterLeft, BorderLayout.WEST);
-        toolbarCard.add(actionRight, BorderLayout.EAST);
+        toolbarCard.add(filterLeft);
+        toolbarCard.add(Box.createVerticalStrut(10));
+        toolbarCard.add(actionRight);
 
         String[] columns = {"ID", "Tanggal", "Nama Pelanggan", "No. Polisi", "Jenis", "Paket Cuci", "Harga", "Status"};
         listTableModel = createReadOnlyModel(columns);
@@ -569,12 +604,17 @@ public class WashManagementApp extends JFrame {
         addFormPair(fieldsGrid, gbc, 2, "Jenis Kendaraan", jenisCombo, "Paket Cuci", paketCombo);
         addFormPair(fieldsGrid, gbc, 3, "Harga (Rp - bisa diedit)", hargaField, "Status Pengerjaan", statusCombo);
 
-        JLabel helperNote = new JLabel(
+        JTextArea helperNote = new JTextArea(
                 "Catatan: Harga terisi otomatis sesuai paket tetapi tetap dapat diubah. "
                         + "Karakter koma pada teks otomatis disanitasi menjadi titik koma (;) agar CSV tetap rapi."
         );
         helperNote.setFont(font(Font.PLAIN, 12));
         helperNote.setForeground(TEXT_SECONDARY);
+        helperNote.setLineWrap(true);
+        helperNote.setWrapStyleWord(true);
+        helperNote.setEditable(false);
+        helperNote.setOpaque(false);
+        helperNote.setBorder(null);
 
         JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         buttonRow.setOpaque(false);
@@ -599,10 +639,10 @@ public class WashManagementApp extends JFrame {
         buttonRow.add(resetFormBtn);
         buttonRow.add(saveBtn);
 
-        JPanel bottomBar = new JPanel(new BorderLayout(12, 0));
+        JPanel bottomBar = new JPanel(new BorderLayout(0, 12));
         bottomBar.setOpaque(false);
-        bottomBar.add(helperNote, BorderLayout.CENTER);
-        bottomBar.add(buttonRow, BorderLayout.EAST);
+        bottomBar.add(helperNote, BorderLayout.NORTH);
+        bottomBar.add(buttonRow, BorderLayout.SOUTH);
 
         formCard.add(fieldsGrid, BorderLayout.CENTER);
         formCard.add(bottomBar, BorderLayout.SOUTH);
@@ -668,6 +708,7 @@ public class WashManagementApp extends JFrame {
 
         JPanel summaryGrid = new JPanel(new GridLayout(1, 3, 16, 0));
         summaryGrid.setOpaque(false);
+        summaryGrid.setAlignmentX(Component.LEFT_ALIGNMENT);
         summaryGrid.setMaximumSize(new Dimension(Integer.MAX_VALUE, 120));
 
         repDoneCountLabel = new JLabel("0");
@@ -681,6 +722,7 @@ public class WashManagementApp extends JFrame {
         RoundedPanel breakdownCard = new RoundedPanel(12, CARD_BG, BORDER_COLOR);
         breakdownCard.setLayout(new BorderLayout(0, 10));
         breakdownCard.setBorder(new EmptyBorder(16, 20, 16, 20));
+        breakdownCard.setAlignmentX(Component.LEFT_ALIGNMENT);
         breakdownCard.setMaximumSize(new Dimension(Integer.MAX_VALUE, 125));
 
         JLabel breakdownTitle = new JLabel("Breakdown Pendapatan: CarWash vs MotorcycleWash (Terealisasi)");
@@ -1259,6 +1301,7 @@ public class WashManagementApp extends JFrame {
             setContentAreaFilled(false);
             setBorderPainted(false);
             setOpaque(false);
+            setMargin(new Insets(0, 10, 0, 10));
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             addMouseListener(new MouseAdapter() {
                 @Override
